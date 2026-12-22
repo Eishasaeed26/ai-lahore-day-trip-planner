@@ -1,0 +1,5 @@
+Rule 1 - Geographic Clustering: Group stops by AREA (e.g., Walled City, Mall Road, Gulberg) to minimize Lahore traffic delays. Never zigzag back and forth across the city.
+
+Rule 2 - Pacing & Timing: Limit a 1-day itinerary to 3-5 stops. Always include at least one meal stop around lunch or dinner, and respect each site's opening HOURS.
+
+Rule 3 - Live Updates & Events: When the user asks about live weather, festivals, or current timings/closures, use external web search for context only. Keep the core route anchored to the verified CSV locations.

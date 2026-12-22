@@ -1,0 +1,10 @@
+NAME,AREA,CATEGORY,LAT,LON,HOURS,AVG_DURATION_HRS,EST_COST_PKR,DESCRIPTION
+Badshahi Mosque,Walled City,Heritage,31.5880,74.3109,08:00-20:00,1.5,0,Iconic Mughal-era mosque built in 1673.
+Lahore Fort (Shahi Qila),Walled City,Heritage,31.5882,74.3152,08:30-17:00,2.0,500,Historic citadel with Sheesh Mahal and Alamgiri Gate.
+Food Street (Fort Road),Walled City,Food,31.5866,74.3119,12:00-23:30,1.5,2500,Rooftop dining overlooking Badshahi Mosque.
+Shalimar Gardens,Baghbanpura,Nature,31.5858,74.3818,08:00-18:00,1.5,200,UNESCO World Heritage terraced Mughal gardens.
+Lahore Museum,Mall Road,Culture,31.5681,74.3075,09:00-17:00,1.5,200,One of Pakistan's oldest museums with Gandhara art.
+Anarkali Bazaar,Mall Road,Shopping,31.5699,74.3106,11:00-22:00,1.5,1500,Historic bustling market for crafts and street food.
+Liberty Market,Gulberg,Shopping,31.5102,74.3441,11:00-23:00,2.0,2000,Popular modern shopping hub and food stalls.
+MM Alam Road,Gulberg,Food,31.5117,74.3510,12:00-00:00,1.5,3000,Trendy strip of cafes and contemporary restaurants.
+Jilani Park (Racecourse),Mall Road,Nature,31.5451,74.3312,06:00-22:00,1.5,0,Expansive urban park ideal for morning walks.

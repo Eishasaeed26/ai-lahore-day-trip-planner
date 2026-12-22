@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Lahore Day-Trip Planner</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background: #f7f8fa; color: #222; }
+    .card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+    label { font-weight: 600; display: block; margin-top: 1rem; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 0.6rem; margin-top: 0.3rem; box-sizing: border-box; }
+    button { margin-top: 1.2rem; padding: 0.7rem 1.4rem; background: #059669; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+    .stop { border-left: 4px solid #059669; padding-left: 1rem; margin-bottom: 1rem; }
+    .badge { display: inline-block; background: #d1fae5; color: #065f46; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.85rem; margin-right: 0.4rem; }
+    #map { height: 350px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>AI Lahore Day-Trip Planner</h1>
+
+  <div class="card">
+    <form id="tripForm">
+      <label>What kind of day do you want in Lahore?</label>
+      <input type="text" id="preferences" value="History and Mughal food in Walled City with minimal travel" required />
+
+      <label>Max Budget (PKR)</label>
+      <input type="number" id="budget" value="4000" min="500" required />
+
+      <label style="font-weight:normal;">
+        <input type="checkbox" id="searchToggle" /> Search the web for live weather/events (Exa)
+      </label>
+
+      <button type="submit">Generate Itinerary</button>
+    </form>
+  </div>
+
+  <div id="results" style="display:none;">
+    <div class="card">
+      <h2>Trip Overview</h2>
+      <p id="summaryText"></p>
+      <p>
+        <strong>Estimated Cost:</strong> PKR <span id="totalCost"></span> (<span id="budgetStatus"></span>) &nbsp;|&nbsp;
+        <strong>Total Sightseeing Time:</strong> <span id="totalHours"></span> hrs
+      </p>
+      <p><strong>RAG Rules Applied:</strong> <span id="ragSources"></span></p>
+    </div>
+
+    <div class="card">
+      <h2>Route Map</h2>
+      <div id="map"></div>
+    </div>
+
+    <div class="card">
+      <h2>Day-Trip Timeline</h2>
+      <div id="timelineContainer"></div>
+    </div>
+
+    <div class="card" id="liveCard" style="display:none;">
+      <h2>Live Context (Web Search)</h2>
+      <div id="liveContent"></div>
+    </div>
+  </div>
+
+  <script>
+    let map = null;
+    let routeLayer = null;
+
+    document.getElementById("tripForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append("preferences", document.getElementById("preferences").value);
+      formData.append("budget", document.getElementById("budget").value);
+      formData.append("search", document.getElementById("searchToggle").checked);
+
+      const res = await fetch("http://127.0.0.1:8000/plan", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+
+      document.getElementById("results").style.display = "block";
+      document.getElementById("summaryText").textContent = data.summary;
+      document.getElementById("totalCost").textContent = data.total_cost_pkr;
+      document.getElementById("budgetStatus").textContent = data.budget_status;
+      document.getElementById("totalHours").textContent = data.total_hours;
+      document.getElementById("ragSources").innerHTML = (data.sources || [])
+        .map(s => `<span class="badge">${s}</span>`).join("");
+
+      const timelineDiv = document.getElementById("timelineContainer");
+      timelineDiv.innerHTML = (data.itinerary || []).map((stop, idx) => `
+        <div class="stop">
+          <strong>${idx + 1}. ${stop.name}</strong> <span class="badge">${stop.area}</span><br/>
+          <small>${stop.time_slot} &bull; Open: ${stop.hours} &bull; Est. Cost: PKR ${stop.cost_pkr}</small>
+          <p>${stop.reason}</p>
+        </div>
+      `).join("");
+
+      const coords = (data.itinerary || []).map(s => [s.lat, s.lon]);
+      if (!map) {
+        map = L.map("map").setView([31.5681, 74.3152], 12);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap",
+        }).addTo(map);
+      }
+      if (routeLayer) map.removeLayer(routeLayer);
+      routeLayer = L.layerGroup().addTo(map);
+
+      if (coords.length > 0) {
+        data.itinerary.forEach((s, i) => {
+          L.marker([s.lat, s.lon])
+            .bindPopup(`<b>${i + 1}. ${s.name}</b><br/>${s.time_slot}`)
+            .addTo(routeLayer);
+        });
+        L.polyline(coords, { color: "#059669", weight: 4 }).addTo(routeLayer);
+        map.fitBounds(coords, { padding: [30, 30] });
+      }
+
+      const liveCard = document.getElementById("liveCard");
+      const liveContent = document.getElementById("liveContent");
+      if (data.live_context && data.live_context.length > 0) {
+        liveCard.style.display = "block";
+        liveContent.innerHTML = data.live_context.map(item => `
+          <div style="margin-bottom:1rem;">
+            <a href="${item.url}" target="_blank"><strong>${item.title}</strong></a>
+            <p>${item.excerpt}</p>
+          </div>
+        `).join("");
+      } else {
+        liveCard.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
